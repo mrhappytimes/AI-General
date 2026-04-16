@@ -1,0 +1,25 @@
+name: static_nginx
+version: 1
+intent: >
+  Serve a single static HTML page over HTTP on port 80 behind nginx. The page
+  must respond at the root path with body containing the exact string
+  "hello from <hostname>", where <hostname> is the sandbox VM's hostname.
+constraints:
+  - "Host OS must remain Debian 12."
+  - "Only nginx from the Debian repo (no third-party packages for this spec)."
+  - "Default nginx welcome page must not be served."
+  - "Nginx must run as user www-data (default)."
+health_checks:
+  - id: http_200
+    description: "GET http://localhost/ returns 200"
+  - id: body_contains_hello
+    description: "Response body contains 'hello from <hostname>'"
+  - id: nginx_enabled
+    description: "systemctl is-enabled nginx == enabled"
+  - id: nginx_active
+    description: "systemctl is-active nginx == active"
+  - id: no_default_page
+    description: "Response does not contain 'Welcome to nginx'"
+budget:
+  max_cost_usd: 0.50
+  max_wall_clock_minutes: 10

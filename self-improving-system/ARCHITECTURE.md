@@ -152,15 +152,21 @@ baseline when we turn that loop on.
 
 ---
 
-## 8. Open decisions (blocking)
+## 8. Locked decisions (v0)
 
-1. **Cloud provider** — Hetzner (cheapest) vs AWS (most tooling) vs GCP (Antigravity integration).
-2. **Secrets backend** — 1Password CLI vs Doppler vs AWS Secrets Manager.
-3. **Benchmark task definition** — what are we actually measuring improvement *at*?
-   Coding tasks (SWE-bench subset)? Q&A? Internal ops? This gates Layer 3.
-4. **Revenue hypothesis** — what service would this system sell? Not needed
-   week 1, but needed before Layer 5 activation.
-5. **Human approval channel** — GitHub mobile? Slack bot? Email?
+| # | Decision | Choice | Rationale |
+|---|----------|--------|-----------|
+| 1 | Cloud provider | **Hetzner Cloud** (3× CPX21, multi-region: ash, hil, fsn) | $24/mo vs $75+ elsewhere → more API budget → more loop iterations. Good multi-region coverage. |
+| 2 | Managed Postgres | **Neon** (free → Launch $19/mo) | pgvector built in, serverless, point-in-time recovery. |
+| 3 | Object storage | **Cloudflare R2** | Zero egress; same account as Access/Workers. |
+| 4 | Secrets backend | **Bitwarden Secrets Manager** via `bws` CLI | Open source, per-secret access, free personal tier. |
+| 5 | Killswitch + alerts | **Telegram bot** (long-poll on leader) | Phone-reachable; dual-use (receives `/stop`, sends alerts). |
+| 6 | Benchmark suite | **"Install-to-spec"** — YAML spec of a system (service, config, health check) → agent provisions a sandbox VM to match → automated verifier scores | Directly mirrors user's intended workload; easy to extend; repeatable. |
+| 7 | Human approval channel | **GitHub mobile PR review** (primary) + Telegram notification | Leverages existing infra; defers merge semantics to GitHub. |
+
+### Still open (non-blocking for Layer 0)
+- **Revenue hypothesis** — deferred to end of week 2; measured as baseline `$0` until then.
+- **Sandbox VM lifecycle for benchmark** — reuse-and-reset vs fresh-per-run; decide when writing benchmark runner.
 
 ---
 
